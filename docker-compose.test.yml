@@ -1,0 +1,13 @@
+# Etapa 2 do pipeline: TESTE em OUTRO container, separado do build.
+# Não compila nada: apenas executa os testes já compilados em target/ pela etapa anterior.
+services:
+  test:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    user: "${JENKINS_UID:-1000}:${JENKINS_GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./:/app
+      - ./.m2:/m2
+    command: mvn -B -ntp -Dmaven.repo.local=/m2/repository surefire:test
